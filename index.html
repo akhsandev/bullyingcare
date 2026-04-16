@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Sederhana</title>
+    <!-- Menggunakan Tailwind CSS dari CDN untuk penataan gaya yang cepat dan modern -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Mencegah teks terpilih saat mengklik tombol dengan cepat */
+        .no-select {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        
+        /* Custom styling untuk color picker agar terlihat lebih rapi */
+        .color-picker {
+            -webkit-appearance: none;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            padding: 0;
+            background: none;
+        }
+        .color-picker::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+        .color-picker::-webkit-color-swatch {
+            border: none;
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px rgba(255,255,255,0.2);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4 font-sans transition-colors duration-500">
+
+    <!-- Container Kalkulator -->
+    <div id="kalkulator-container" class="bg-gray-800 p-6 rounded-3xl shadow-2xl w-full max-w-sm transition-colors duration-300">
+        
+        <!-- Header / Fitur Pewarnaan -->
+        <div class="flex justify-between items-center mb-3 px-1 no-select">
+            <span class="text-gray-400 text-xs font-semibold tracking-widest uppercase">Kalkulator</span>
+            <div class="flex items-center gap-2">
+                <span class="text-gray-500 text-xs">Warna:</span>
+                <input type="color" id="pilih-warna" value="#1f2937" class="color-picker" title="Ubah warna kalkulator">
+            </div>
+        </div>
+
+        <!-- Layar Kalkulator -->
+        <div class="bg-gray-900 rounded-xl p-4 mb-6 text-right break-words shadow-inner h-28 flex flex-col justify-end">
+            <!-- Menampilkan perhitungan sebelumnya -->
+            <div id="layar-sebelumnya" class="text-gray-400 text-sm h-5 mb-1 no-select"></div>
+            <!-- Menampilkan angka saat ini -->
+            <div id="layar-sekarang" class="text-white text-4xl font-bold tracking-wider no-select overflow-hidden">0</div>
+        </div>
+
+        <!-- Grid Tombol -->
+        <div class="grid grid-cols-4 gap-3">
+            <!-- Baris 1 -->
+            <button onclick="bersihkanLayar()" class="col-span-2 bg-red-500 hover:bg-red-600 text-white p-4 rounded-xl font-bold text-xl transition duration-200 active:scale-95 no-select">C</button>
+            <button onclick="hapusAngka()" class="bg-gray-600 hover:bg-gray-500 text-white p-4 rounded-xl font-bold text-xl transition duration-200 active:scale-95 no-select flex justify-center items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-delete"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path><line x1="18" y1="9" x2="12" y2="15"></line><line x1="12" y1="9" x2="18" y2="15"></line></svg>
+            </button>
+            <button onclick="pilihOperasi('÷')" class="bg-orange-500 hover:bg-orange-400 text-white p-4 rounded-xl font-bold text-2xl transition duration-200 active:scale-95 no-select">÷</button>
+
+            <!-- Baris 2 -->
+            <button onclick="tambahAngka('7')" class="bg-gray-700 hover:bg-gray-600 text-white p-4 rounded-xl font-bold text-xl transition duration-200 active:scale-95 no-select">7</button>
+            <button onclick="tambahAngka('8')" class="bg-gray-700 hover:bg-gray-600 text-white p-4 rounded-xl font-bold text-xl transition duration-200 active:scale-95 no-select">8</button>
+            <button onclick="tambahAngka('9')" class="bg-gray-700 hover:bg-gray-600 text-white p-4 rounded-xl font-bold text-xl transition duration-200 active:scale-95 no-select">9</button>
+            <button onclick="pilihOperasi('×')" class="bg-orange-500 hover:bg-orange-400 text-white p-4 rounded-xl font-bold text-2xl transition duration-200 active:scale-95 no-select">×</button>
+
+            <!-- Baris 3 -->
+            <button onclick="tambahAngka('4')" class="bg-gray-700 hover:bg-gray-600 text-white p-4 rounded-xl font-bold text-xl transition duration-200 active:scale-95 no-select">4</button>
+            <button onclick="tambahAngka('5')" class="bg-gray-700 hover:bg-gray-600 text-white p-4 rounded-xl font-bold text-xl transition duration-200 active:scale-95 no-select">5</button>
+            <button onclick="tambahAngka('6')" class="bg-gray-700 hover:bg-gray-600 text-white p-4 rounded-xl font-bold text-xl transition duration-200 active:scale-95 no-select">6</button>
+            <button onclick="pilihOperasi('-')" class="bg-orange-500 hover:bg-orange-400 text-white p-4 rounded-xl font-bold text-3xl transition duration-200 active:scale-95 no-select">-</button>
+
+            <!-- Baris 4 -->
+            <button onclick="tambahAngka('1')" class="bg-gray-700 hover:bg-gray-600 text-white p-4 rounded-xl font-bold text-xl transition duration-200 active:scale-95 no-select">1</button>
+            <button onclick="tambahAngka('2')" class="bg-gray-700 hover:bg-gray-600 text-white p-4 rounded-xl font-bold text-xl transition duration-200 active:scale-95 no-select">2</button>
+            <button onclick="tambahAngka('3')" class="bg-gray-700 hover:bg-gray-600 text-white p-4 rounded-xl font-bold text-xl transition duration-200 active:scale-95 no-select">3</button>
+            <button onclick="pilihOperasi('+')" class="bg-orange-500 hover:bg-orange-400 text-white p-4 rounded-xl font-bold text-2xl transition duration-200 active:scale-95 no-select">+</button>
+
+            <!-- Baris 5 -->
+            <button onclick="tambahAngka('0')" class="col-span-2 bg-gray-700 hover:bg-gray-600 text-white p-4 rounded-xl font-bold text-xl transition duration-200 active:scale-95 no-select">0</button>
+            <button onclick="tambahAngka('.')" class="bg-gray-700 hover:bg-gray-600 text-white p-4 rounded-xl font-bold text-2xl transition duration-200 active:scale-95 no-select">.</button>
+            <button onclick="hitungHasil()" class="bg-blue-500 hover:bg-blue-400 text-white p-4 rounded-xl font-bold text-2xl transition duration-200 active:scale-95 no-select">=</button>
+        </div>
+    </div>
+
+    <script>
+        // Variabel untuk menyimpan state kalkulator
+        let operasiSaatIni = '0';
+        let operasiSebelumnya = '';
+        let operator = undefined;
+
+        // Elemen layar HTML
+        const elemenLayarSekarang = document.getElementById('layar-sekarang');
+        const elemenLayarSebelumnya = document.getElementById('layar-sebelumnya');
+
+        // Fungsi untuk menambahkan angka ke layar
+        function tambahAngka(angka) {
+            // Mencegah titik desimal lebih dari satu
+            if (angka === '.' && operasiSaatIni.includes('.')) return;
+            
+            // Mengganti angka 0 awal dengan angka yang ditekan, kecuali jika itu desimal
+            if (operasiSaatIni === '0' && angka !== '.') {
+                operasiSaatIni = angka.toString();
+            } else {
+                // Mencegah input terlalu panjang
+                if (operasiSaatIni.length < 15) {
+                    operasiSaatIni = operasiSaatIni.toString() + angka.toString();
+                }
+            }
+            perbaruiLayar();
+        }
+
+        // Fungsi untuk memilih operasi hitung (+, -, x, /)
+        function pilihOperasi(op) {
+            if (operasiSaatIni === '' && operasiSebelumnya !== '') {
+                // Mengizinkan pengguna mengganti operator
+                operator = op;
+                perbaruiLayar();
+                return;
+            }
+            if (operasiSaatIni === '') return;
+            
+            // Jika sudah ada operasi sebelumnya, hitung terlebih dahulu
+            if (operasiSebelumnya !== '') {
+                hitungHasilSembunyi();
+            }
+            
+            operator = op;
+            operasiSebelumnya = operasiSaatIni;
+            operasiSaatIni = '';
+            perbaruiLayar();
+        }
+
+        // Fungsi untuk menghitung hasil saat ini tanpa mereset operator sepenuhnya (untuk perhitungan beruntun)
+        function hitungHasilSembunyi() {
+            let hasil;
+            const prev = parseFloat(operasiSebelumnya);
+            const current = parseFloat(operasiSaatIni);
+            
+            if (isNaN(prev) || isNaN(current)) return;
+            
+            switch (operator) {
+                case '+': hasil = prev + current; break;
+                case '-': hasil = prev - current; break;
+                case '×': hasil = prev * current; break;
+                case '÷': 
+                    if (current === 0) {
+                        alert("Tidak bisa membagi dengan nol!");
+                        bersihkanLayar();
+                        return;
+                    }
+                    hasil = prev / current; 
+                    break;
+                default: return;
+            }
+            
+            // Format hasil untuk menghindari angka desimal yang terlalu panjang
+            operasiSaatIni = (Math.round(hasil * 100000000) / 100000000).toString();
+            operator = undefined;
+            operasiSebelumnya = '';
+        }
+
+        // Fungsi yang dipanggil saat tombol "=" ditekan
+        function hitungHasil() {
+            if (operator === undefined || operasiSaatIni === '') return;
+            hitungHasilSembunyi();
+            perbaruiLayar();
+        }
+
+        // Fungsi untuk mereset kalkulator (Tombol C)
+        function bersihkanLayar() {
+            operasiSaatIni = '0';
+            operasiSebelumnya = '';
+            operator = undefined;
+            perbaruiLayar();
+        }
+
+        // Fungsi untuk menghapus 1 angka terakhir (Tombol Backspace)
+        function hapusAngka() {
+            if (operasiSaatIni === '0' || operasiSaatIni === '') return;
+            
+            operasiSaatIni = operasiSaatIni.toString().slice(0, -1);
+            if (operasiSaatIni === '') {
+                operasiSaatIni = '0';
+            }
+            perbaruiLayar();
+        }
+
+        // Fungsi untuk menambahkan pemisah ribuan agar mudah dibaca
+        function formatAngka(angka) {
+            if (angka === '') return '';
+            const stringNumber = angka.toString();
+            const integerDigits = parseFloat(stringNumber.split('.')[0]);
+            const decimalDigits = stringNumber.split('.')[1];
+            
+            let integerDisplay;
+            if (isNaN(integerDigits)) {
+                integerDisplay = '';
+            } else {
+                integerDisplay = integerDigits.toLocaleString('id-ID'); // Format Indonesia
+            }
+            
+            if (decimalDigits != null) {
+                return `${integerDisplay},${decimalDigits}`; // Menggunakan koma untuk desimal khas Indonesia
+            } else {
+                return integerDisplay;
+            }
+        }
+
+        // Fungsi utama untuk memperbarui tampilan di HTML
+        function perbaruiLayar() {
+            // Kita memanipulasi string untuk mengganti koma desimal ke format Indonesia saat ditampilkan
+            let tampilanSaatIni = operasiSaatIni;
+            if(tampilanSaatIni !== '0' && tampilanSaatIni !== '') {
+               // Menggunakan replace untuk menangani titik sebagai koma desimal jika diperlukan secara visual
+               elemenLayarSekarang.innerText = formatAngka(operasiSaatIni);
+            } else {
+               elemenLayarSekarang.innerText = '0';
+            }
+            
+            if (operator != null) {
+                elemenLayarSebelumnya.innerText = `${formatAngka(operasiSebelumnya)} ${operator}`;
+            } else {
+                elemenLayarSebelumnya.innerText = '';
+            }
+        }
+
+        // --- FITUR PEWARNAAN ---
+        const inputWarna = document.getElementById('pilih-warna');
+        const containerKalkulator = document.getElementById('kalkulator-container');
+
+        inputWarna.addEventListener('input', function(event) {
+            // Hapus kelas warna bawaan tailwind (bg-gray-800) agar warna kustom bisa digunakan
+            containerKalkulator.classList.remove('bg-gray-800');
+            // Terapkan warna yang dipilih oleh pengguna
+            containerKalkulator.style.backgroundColor = event.target.value;
+        });
+
+        // Dukungan Keyboard
+        document.addEventListener('keydown', function(event) {
+            if (event.key >= 0 && event.key <= 9) tambahAngka(event.key);
+            if (event.key === '.') tambahAngka('.');
+            if (event.key === '=' || event.key === 'Enter') {
+                event.preventDefault(); // Mencegah enter submit form (jika ada)
+                hitungHasil();
+            }
+            if (event.key === 'Backspace') hapusAngka();
+            if (event.key === 'Escape') bersihkanLayar();
+            if (event.key === '+' || event.key === '-') pilihOperasi(event.key);
+            if (event.key === '*') pilihOperasi('×');
+            if (event.key === '/') {
+                event.preventDefault(); // Mencegah fitur quick find di browser
+                pilihOperasi('÷');
+            }
+        });
+    </script>
+</body>
+</html>
